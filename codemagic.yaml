@@ -205,7 +205,8 @@ workflows:
             --dart-define=AI_PROXY_URL=https://saaf-ai.saafai.workers.dev \
             --dart-define=FAKE_PURCHASES=true \
             --dart-define=DIAGNOSTICS=true \
-            --dart-define=PHONE_TEST_MODE=true
+            --dart-define=PHONE_TEST_MODE=true \
+            --dart-define=DEMO_DATA=true
     artifacts:
       - myapp/build/app/outputs/flutter-apk/*.apk
     publishing:

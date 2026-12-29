@@ -2999,4 +2999,39 @@ class AppLocalizationsUr extends AppLocalizations {
   String ownStepRowLabel(String name, String caption, String price) {
     return '$name، $caption، $price۔ اپنی پروڈکٹ استعمال کرنے کے لیے ٹیپ کریں۔';
   }
+
+  @override
+  String get profileSectionDemo => 'ڈیمو (ٹیسٹ ایپ)';
+
+  @override
+  String get demoLoad => 'ڈیمو ڈیٹا لوڈ کریں';
+
+  @override
+  String get demoLoadTitle => 'ڈیمو ڈیٹا لوڈ کریں؟';
+
+  @override
+  String get demoLoadBody =>
+      'اس فون پر موجود ڈیٹا کی جگہ ایک نمونہ مہینہ آ جائے گا: کوئز کے جوابات، چہرے کے دو اسکین، Saaf AI کی روٹین، ایک مہینے کے مکمل کیے گئے قدم اور ہفتہ وار جائزے۔ Saaf AI آن ہو جائے گا۔ آپ سائن ان رہیں گے۔';
+
+  @override
+  String get demoLoadConfirm => 'لوڈ کریں';
+
+  @override
+  String get demoLoaded => 'ڈیمو ڈیٹا لوڈ ہو گیا';
+
+  @override
+  String get demoClear => 'ڈیمو ڈیٹا صاف کریں';
+
+  @override
+  String get demoClearTitle => 'سارا ڈیٹا صاف کریں؟';
+
+  @override
+  String get demoClearBody =>
+      'اس فون سے آپ کے جوابات، اسکین، روٹین اور تاریخ ہٹ جائیں گے۔ آپ سائن ان رہیں گے۔';
+
+  @override
+  String get demoClearConfirm => 'صاف کریں';
+
+  @override
+  String get demoCleared => 'ڈیٹا صاف ہو گیا';
 }

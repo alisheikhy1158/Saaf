@@ -34,7 +34,14 @@ What this means in practice:
 | Unit | `flutter_test` / `test`, `mocktail` | `test/domain/`, `test/data/`, `test/core/` | entities, use cases, repositories (with fake DB/API), validators, formatters, sync/outbox, Result mapping | ~70 % |
 | Provider/controller | `ProviderContainer` + overrides | `test/presentation/**/controllers/` | Notifier state transitions: loading → data/error, offline paths | (part of unit) |
 | Widget | `testWidgets`, `ProviderScope(overrides:)` | `test/presentation/` | screens & common widgets render, react to taps, show all states, semantics, layout at sizes | ~25 % |
-| Integration (later) | `integration_test` | `integration_test/` | critical flows: onboarding → scan → routine; delete account; paywall purchase (fake) | ~5 % |
+| Integration | `flutter_test`, drift in memory, `http/testing` `MockClient` | `test/integration/` | several layers together with the real database and HTTP client: scan → Saaf AI estimate → researched plan → routine; what is (never) sent to the server | ~3 % |
+| System | `testWidgets` on the real `SaafApp` (guarded router) | `test/system/` | whole user journeys: sign up → code → consent → quiz → Home; a month of use across the tabs; delete account | ~2 % |
+| Security | `flutter_test` + `git ls-files` | `test/security/`, `test/architecture/native_security_test.dart`, `backend/ai-proxy/test/` | no test back doors in store builds, no secrets in the repo, input checks, HTTPS only, sign-in + rate limits on the server | — |
+| Reliability & responsiveness | `flutter_test`, `mocktail` | `test/reliability/` | AI down / offline / rate-limited → clear error + Retry, no hidden retries; damaged saved data; repeated restarts; every main screen at 5 sizes, 200 % text and Urdu with a month of data | — |
+| Performance | `Stopwatch` with generous limits | `test/performance/` | routine building, plan decoding, photo shrinking, database load, Home start-up; numbers written to `build/test-results/performance.md` (PC timings, not phone) | — |
+
+Why not `integration_test/` on a device: there is no local emulator (CLAUDE.md rule 1), so the same flows run as
+`flutter test` files with phone-only plugins faked; a real phone is covered by the Codemagic test app.
 
 `test/` mirrors `lib/` exactly: `lib/domain/usecases/build_routine.dart` → `test/domain/usecases/build_routine_test.dart`.
 
@@ -101,6 +108,9 @@ workflow (Linux), tagged `@Tags(['golden'])`, and excluded locally with `flutter
 flutter test                                  # all tests
 flutter test test/presentation/features/paywall   # one folder
 flutter test --coverage                       # writes coverage/lcov.info
+flutter test test/system test/integration     # user journeys and layers together
+flutter test test/performance                 # timings -> build/test-results/performance.md
+npm test   (in backend/ai-proxy)              # the AI server's tests
 flutter analyze                               # must be 0 issues
 ```
 Coverage targets: domain ≥ 90 %, data ≥ 80 %, presentation controllers ≥ 80 %. Codemagic `ci-tests` runs analyze + tests

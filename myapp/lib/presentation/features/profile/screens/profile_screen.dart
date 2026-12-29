@@ -27,6 +27,7 @@ import 'package:saaf/presentation/providers/ai_providers.dart';
 import 'package:saaf/presentation/providers/analysis_providers.dart';
 import 'package:saaf/presentation/providers/ai_routine_providers.dart';
 import 'package:saaf/presentation/providers/auth_providers.dart';
+import 'package:saaf/presentation/providers/demo_data_providers.dart';
 import 'package:saaf/presentation/providers/locale_controller.dart';
 import 'package:saaf/presentation/providers/notification_providers.dart';
 import 'package:saaf/presentation/providers/profile_providers.dart';
@@ -237,10 +238,62 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ],
             ),
+            if (ref.watch(demoDataAvailableProvider)) ...[
+              SizedBox(height: space.sectionGapSmall),
+              SaafOverline(l10n.profileSectionDemo),
+              SizedBox(height: space.x8),
+              SaafSettingsGroup(
+                rows: [
+                  SaafSettingsRow(
+                    icon: Icons.dataset_outlined,
+                    title: l10n.demoLoad,
+                    onTap: () => _confirmDemo(context, ref, load: true),
+                  ),
+                  SaafSettingsRow(
+                    icon: Icons.layers_clear_outlined,
+                    title: l10n.demoClear,
+                    onTap: () => _confirmDemo(context, ref, load: false),
+                  ),
+                ],
+              ),
+            ],
             SizedBox(height: space.x16),
           ],
         ),
       ),
+    );
+  }
+
+  /// TEST APP ONLY: asks, then loads or clears the demo month.
+  Future<void> _confirmDemo(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool load,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(load ? l10n.demoLoadTitle : l10n.demoClearTitle),
+        content: Text(load ? l10n.demoLoadBody : l10n.demoClearBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(load ? l10n.demoLoadConfirm : l10n.demoClearConfirm),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final demo = ref.read(demoDataControllerProvider.notifier);
+    await (load ? demo.load() : demo.clear());
+    messenger?.showSnackBar(
+      SnackBar(content: Text(load ? l10n.demoLoaded : l10n.demoCleared)),
     );
   }
 

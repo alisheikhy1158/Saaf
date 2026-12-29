@@ -38,6 +38,11 @@ abstract final class Env {
   /// `--dart-define=PHONE_TEST_MODE=true`. Never in a store build.
   static const bool phoneTestMode = bool.fromEnvironment('PHONE_TEST_MODE');
 
+  /// TEST APP ONLY: Profile offers "Load demo data" (a filled-in month of use
+  /// for demos and grading) and "Clear demo data".
+  /// `--dart-define=DEMO_DATA=true`. Never in a store build.
+  static const bool demoData = bool.fromEnvironment('DEMO_DATA');
+
   static const String firebaseProjectId = String.fromEnvironment(
     'FIREBASE_PROJECT_ID',
   );

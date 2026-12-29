@@ -1,7 +1,9 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:saaf/data/repositories/real_product_catalog.dart';
+import 'package:saaf/domain/entities/ai_routine_plan.dart';
 import 'package:saaf/domain/entities/owned_product.dart';
 import 'package:saaf/domain/entities/routine.dart';
+import 'package:saaf/domain/entities/skin_profile.dart';
 import 'package:saaf/domain/repositories/product_catalog.dart';
 import 'package:saaf/domain/usecases/build_routine.dart';
 import 'package:saaf/presentation/providers/no_auto_retry.dart';
@@ -35,6 +37,17 @@ Future<Routine> routine(Ref ref) async {
   }
   final owned = await ref.watch(currentProductsProvider.future);
   final choices = await ref.watch(routineChoicesProvider.future);
+  return routineFrom(profile, plan, owned, choices);
+}
+
+/// The routine [plan] gives for [profile], with the products the user owns and
+/// the options they chose (also used to fill the test app's demo data).
+Routine routineFrom(
+  SkinProfile profile,
+  AiRoutinePlan plan,
+  List<OwnedProduct> owned,
+  Map<String, String> choices,
+) {
   final mine = OwnedProduct.productsFor(owned, plan);
   return BuildRoutine(
     [...plan.products, ...mine],

@@ -2999,4 +2999,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String ownStepRowLabel(String name, String caption, String price) {
     return '$name, $caption, $price. Tap to use your own product instead.';
   }
+
+  @override
+  String get profileSectionDemo => 'Demo (test app)';
+
+  @override
+  String get demoLoad => 'Load demo data';
+
+  @override
+  String get demoLoadTitle => 'Load demo data?';
+
+  @override
+  String get demoLoadBody =>
+      'This replaces what is on this phone with a sample month: quiz answers, two face scans, Saaf AI\'s routine, a month of ticked steps and weekly check-ins. Saaf AI is turned on. You stay signed in.';
+
+  @override
+  String get demoLoadConfirm => 'Load';
+
+  @override
+  String get demoLoaded => 'Demo data loaded';
+
+  @override
+  String get demoClear => 'Clear demo data';
+
+  @override
+  String get demoClearTitle => 'Clear all data?';
+
+  @override
+  String get demoClearBody =>
+      'This removes your answers, scans, routine and history from this phone. You stay signed in.';
+
+  @override
+  String get demoClearConfirm => 'Clear';
+
+  @override
+  String get demoCleared => 'Data cleared';
 }

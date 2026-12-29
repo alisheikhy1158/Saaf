@@ -20,6 +20,7 @@ import 'package:saaf/domain/entities/skin_profile.dart';
 import 'package:saaf/domain/entities/skin_type.dart';
 import 'package:saaf/presentation/features/profile/screens/profile_screen.dart';
 import 'package:saaf/presentation/providers/auth_providers.dart';
+import 'package:saaf/presentation/providers/demo_data_providers.dart';
 import 'package:saaf/presentation/providers/locale_controller.dart';
 import 'package:saaf/presentation/providers/profile_providers.dart';
 import 'package:saaf/presentation/providers/progress_providers.dart';
@@ -443,6 +444,56 @@ void main() {
           profile: const SkinProfile(),
         ),
       );
+    });
+  });
+
+  group('demo data (test app only)', () {
+    testWidgets('a normal build has no demo rows', (tester) async {
+      await _open(tester);
+      expect(find.text('Load demo data'), findsNothing);
+      expect(find.text('Clear demo data'), findsNothing);
+    });
+
+    testWidgets('the test app asks first, then fills the app', (tester) async {
+      await _open(
+        tester,
+        overrides: [
+          ..._with(),
+          demoDataAvailableProvider.overrideWithValue(true),
+        ],
+      );
+      await _tap(tester, find.text('Load demo data'));
+      expect(find.text('Load demo data?'), findsOneWidget);
+      expect(
+        find.textContaining('replaces what is on this phone'),
+        findsOneWidget,
+      );
+      await _tap(tester, find.text('Cancel'));
+      expect(find.text('Load demo data?'), findsNothing);
+      expect(_container(tester).read(scanHistoryProvider), isEmpty);
+
+      await _tap(tester, find.text('Load demo data'));
+      await _tap(tester, find.text('Load'));
+      _container(tester).read(scanHistoryProvider); // reads the store again
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(_container(tester).read(scanHistoryProvider), hasLength(2));
+      expect(find.text('Demo data loaded'), findsOneWidget);
+    });
+
+    testWidgets('clearing asks first too', (tester) async {
+      await _open(
+        tester,
+        overrides: [
+          ..._with(),
+          demoDataAvailableProvider.overrideWithValue(true),
+        ],
+      );
+      await _tap(tester, find.text('Clear demo data'));
+      expect(find.text('Clear all data?'), findsOneWidget);
+      await _tap(tester, find.text('Cancel'));
+      expect(find.text('Clear all data?'), findsNothing);
     });
   });
 }

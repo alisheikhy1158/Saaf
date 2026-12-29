@@ -16,6 +16,7 @@ import 'package:saaf/domain/entities/skin_profile.dart';
 import 'package:saaf/domain/entities/skin_type.dart';
 import 'package:saaf/domain/entities/stored_photo.dart';
 import 'package:saaf/presentation/providers/auth_providers.dart';
+import 'package:saaf/presentation/providers/completed_scan.dart';
 import 'package:saaf/presentation/providers/consent_providers.dart';
 import 'package:saaf/presentation/providers/database_providers.dart';
 import 'package:saaf/presentation/providers/locale_controller.dart';
@@ -207,6 +208,31 @@ void main() {
       expect(third.read(profileDetailsControllerProvider).age, isNull);
     },
   );
+
+  test('after a restart the latest scan is the last saved one (results, '
+      'routine and doctor report still have a scan)', () async {
+    CompletedScan scan(String id, int day) => CompletedScan(
+      id: id,
+      takenAt: DateTime(2026, 12, day),
+      photos: [
+        StoredPhoto(
+          scanId: id,
+          pose: FacePose.front,
+          reference: 'scans/$id/front.jpg',
+        ),
+      ],
+    );
+    final first = start();
+    first.read(scanHistoryProvider.notifier)
+      ..add(scan('scan-1', 1))
+      ..add(scan('scan-2', 15));
+    await settle();
+
+    final second = start();
+    second.listen(completedScanProvider, (_, _) {});
+    await settle();
+    expect(second.read(completedScanProvider)?.id, 'scan-2');
+  });
 
   test('following the phone language is remembered as "no choice"', () async {
     final first = start();

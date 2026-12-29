@@ -19,19 +19,21 @@ export class UpstreamError extends Error {
   }
 }
 
-/** The messages Groq receives: our rules first, the chat, then the question. */
+/**
+ * The messages Groq receives: our rules first, the chat, then the question.
+ * With photos the rules go at the top of the photo message instead of in a
+ * system message. Suspected cause of the coach's groq_400 with photos (the face
+ * scan, one user message, works); Groq's guide also advises putting all
+ * instructions in the user message.
+ */
 export function buildMessages({ question, images, history, context }) {
-  const messages = [
-    { role: 'system', content: buildSystemPrompt(context) },
-    ...history.map((m) => ({ role: m.role, content: m.text })),
-  ];
+  const rules = buildSystemPrompt(context);
+  const chat = history.map((m) => ({ role: m.role, content: m.text }));
   const text = question || PHOTO_ONLY_QUESTION;
   if (images.length === 0) {
-    messages.push({ role: 'user', content: text });
-  } else {
-    messages.push({ role: 'user', content: withImages(text, images) });
+    return [{ role: 'system', content: rules }, ...chat, { role: 'user', content: text }];
   }
-  return messages;
+  return [...chat, { role: 'user', content: withImages(`${rules}\n\nThe person asks:\n${text}`, images) }];
 }
 
 /** A user message with pictures, as Groq's vision models expect it. */
@@ -160,7 +162,16 @@ export async function askGroq(env, request, options = {}) {
   };
   if (effort) body.reasoning_effort = effort;
 
-  const reply = cleanReply(await callGroq(env, body, options));
+  let raw;
+  try {
+    raw = await callGroq(env, body, options);
+  } catch (error) {
+    // A photo question Groq rejects is tried once more in the shape the face
+    // scan uses, which works: one user message, no earlier chat.
+    if (!(error instanceof UpstreamError) || error.code !== 'groq_400' || request.images.length === 0) throw error;
+    raw = await callGroq(env, { ...body, messages: buildMessages({ ...request, history: [] }) }, options);
+  }
+  const reply = cleanReply(raw);
   if (!reply) throw new UpstreamError(502, 'empty_reply');
   return reply;
 }

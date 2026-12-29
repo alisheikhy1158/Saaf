@@ -43,6 +43,22 @@ abstract final class SettingNames {
 
   /// "yes" once the user has read how voice input works.
   static const voiceExplained = 'voiceExplained';
+
+  /// What the user told Saaf or Saaf worked out for them (not app choices
+  /// such as the language or reminders): wiped with their data.
+  static const personal = [
+    name,
+    age,
+    currentProducts,
+    aiRoutinePlan,
+    routineChoices,
+    aiSkinEstimates,
+    autoAnalyseScans,
+    weatherCity,
+    introduction,
+    lifeEvent,
+    ramadanMode,
+  ];
 }
 
 /// Drift on the phone; in memory in tests and Chrome.

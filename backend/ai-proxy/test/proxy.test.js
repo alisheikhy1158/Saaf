@@ -222,6 +222,56 @@ test('groq: photos use the vision model and are sent as data URLs', async () => 
   assert.ok(last.content[1].image_url.url.startsWith('data:image/jpeg;base64,'));
 });
 
+test('groq: with photos, the coach rules go inside the user message (no system message)', async () => {
+  // Suspected cause of the coach's groq_400 with photos: the face scan, sent
+  // as one user message, works.
+  const capture = {};
+  const history = [{ role: 'user', text: 'Hi' }, { role: 'assistant', text: 'Hello!' }];
+  await askGroq(
+    { GROQ_API_KEY: 'k' },
+    { ...baseRequest, history, images: [{ type: 'image/jpeg', base64: JPEG }, { type: 'image/jpeg', base64: JPEG }] },
+    { fetchImpl: fakeGroq('ok', 200, capture) },
+  );
+  const { messages } = capture.body;
+  assert.equal(messages.some((m) => m.role === 'system'), false);
+  assert.deepEqual(messages.map((m) => m.role), ['user', 'assistant', 'user']);
+  const last = messages.at(-1);
+  assert.ok(last.content[0].text.includes("You are Saaf's skin care coach"), 'rules are in the photo message');
+  assert.ok(last.content[0].text.includes(baseRequest.question), 'the question is still there');
+  assert.equal(last.content.filter((p) => p.type === 'image_url').length, 2);
+});
+
+test('groq: a photo question Groq rejects is tried once more like the face scan (one message, no chat)', async () => {
+  const bodies = [];
+  const fetchImpl = async (url, init) => {
+    bodies.push(JSON.parse(init.body));
+    if (bodies.length === 1) return new Response('{"error":{"message":"bad"}}', { status: 400 });
+    return new Response(JSON.stringify({ choices: [{ message: { content: 'Looks calmer.' } }] }), { status: 200 });
+  };
+  const history = [{ role: 'user', text: 'Hi' }, { role: 'assistant', text: 'Hello!' }];
+  const reply = await askGroq(
+    { GROQ_API_KEY: 'k' },
+    { ...baseRequest, history, images: [{ type: 'image/jpeg', base64: JPEG }] },
+    { fetchImpl },
+  );
+  assert.equal(reply, 'Looks calmer.');
+  assert.equal(bodies.length, 2);
+  assert.equal(bodies[1].messages.length, 1);
+  assert.equal(bodies[1].messages[0].role, 'user');
+  // Thinking stays off, so the short answer is not used up by hidden thinking.
+  assert.equal(bodies[1].reasoning_effort, 'none');
+});
+
+test('groq: a text question Groq rejects is not retried', async () => {
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls++;
+    return new Response('{}', { status: 400 });
+  };
+  await assert.rejects(askGroq({ GROQ_API_KEY: 'k' }, baseRequest, { fetchImpl }), { code: 'groq_400' });
+  assert.equal(calls, 1);
+});
+
 test('groq: the models can be changed without touching code', async () => {
   const capture = {};
   await askGroq({ GROQ_API_KEY: 'k', MODEL_TEXT: 'x/y', REASONING_TEXT: '' }, baseRequest, { fetchImpl: fakeGroq('ok', 200, capture) });

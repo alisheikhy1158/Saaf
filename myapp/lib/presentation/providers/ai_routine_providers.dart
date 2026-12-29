@@ -123,11 +123,11 @@ class AiRoutinePlanController extends _$AiRoutinePlanController {
     // The routine is built from the face scan, never from the quiz alone.
     if (analysis == null) return null;
     final current = await ref.watch(currentProductsProvider.future);
-    final language = _language(
+    final language = languageOf(
       ref.watch(localeControllerProvider)?.languageCode,
     );
 
-    final key = _fingerprint(profile, analysis, language, current);
+    final key = fingerprint(profile, analysis, language, current);
     final saved = _read(await settings.read(SettingNames.aiRoutinePlan), key);
     if (saved != null) return saved;
 
@@ -149,13 +149,13 @@ class AiRoutinePlanController extends _$AiRoutinePlanController {
   /// Asks Saaf AI again after a failure.
   void retry() => ref.invalidateSelf();
 
-  static String _language(String? chosen) {
+  static String languageOf(String? chosen) {
     final code = chosen ?? PlatformDispatcher.instance.locale.languageCode;
     return code == 'ur' ? 'ur' : 'en';
   }
 
   /// What the plan depends on. Stays on the phone.
-  static String _fingerprint(
+  static String fingerprint(
     SkinProfile profile,
     SkinAnalysis? analysis,
     String language,

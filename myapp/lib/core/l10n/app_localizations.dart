@@ -5143,6 +5143,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}, {caption}, {price}. Tap to use your own product instead.'**
   String ownStepRowLabel(String name, String caption, String price);
+
+  /// Section heading, only in the test app.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo (test app)'**
+  String get profileSectionDemo;
+
+  /// Row that fills the app with a sample month.
+  ///
+  /// In en, this message translates to:
+  /// **'Load demo data'**
+  String get demoLoad;
+
+  /// Dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Load demo data?'**
+  String get demoLoadTitle;
+
+  /// Dialog text.
+  ///
+  /// In en, this message translates to:
+  /// **'This replaces what is on this phone with a sample month: quiz answers, two face scans, Saaf AI\'s routine, a month of ticked steps and weekly check-ins. Saaf AI is turned on. You stay signed in.'**
+  String get demoLoadBody;
+
+  /// Dialog button.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get demoLoadConfirm;
+
+  /// Snack bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo data loaded'**
+  String get demoLoaded;
+
+  /// Row that empties the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear demo data'**
+  String get demoClear;
+
+  /// Dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all data?'**
+  String get demoClearTitle;
+
+  /// Dialog text.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes your answers, scans, routine and history from this phone. You stay signed in.'**
+  String get demoClearBody;
+
+  /// Dialog button.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get demoClearConfirm;
+
+  /// Snack bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Data cleared'**
+  String get demoCleared;
 }
 
 class _AppLocalizationsDelegate

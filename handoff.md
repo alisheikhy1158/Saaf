@@ -3,11 +3,14 @@
 > Claude: keep this file under 60 lines. Overwrite "Current state"; append one line to "Log".
 
 ## Current state
-- **Step:** feedback round 2 (2026-10-29) BUILT + security/policy/payments pass. GitHub: alisheikhy1158/Saaf (main).
-- **Waiting on the owner:** rebuild "Android test app" for the professor demo; owner to-do list in the 2026-10-29 chat.
-  **If the Android build fails, run `git revert c978bf1` (RevenueCat plugin) and rebuild** — payments are not needed for the demo.
-- **Tests:** 1760 Flutter + 76 backend · **Analyze:** 0 issues · Flutter 3.47.7. Server: https://saaf-ai.saafai.workers.dev
-  (`npx wrangler deploy` in backend/ai-proxy). Public pages: /privacy, /terms, /delete-account (set Worker var SUPPORT_EMAIL).
+- **Step:** course submission requirements (2026-12-29): demo data, integration/system/security/reliability/performance
+  tests, coach photo fix. Next: submission documents (only when the owner says). GitHub: alisheikhy1158/Saaf (main).
+- **Waiting on the owner:** (1) `npx wrangler deploy` in backend/ai-proxy (coach photo `groq_400` fix, not deployed;
+  cause unconfirmed: retry a photo question while `npx wrangler tail` runs); (2) rebuild "Android test app".
+- **Test app:** Profile > "Demo (test app)" > Load / Clear demo data (`--dart-define=DEMO_DATA=true`, test workflow only).
+  Coach chats are never stored (privacy), so the demo month has check-ins instead.
+- **Tests:** see `tests/test-strategy.md` §2. Perf numbers: `myapp/build/test-results/performance.md` (PC, not phone).
+  Server: https://saaf-ai.saafai.workers.dev. Public pages: /privacy, /terms, /delete-account.
 
 ## Phone-test checklist (unverified on a device)
 1. Demo order: sign in -> consent -> quiz -> products (+price) -> city -> scan (turn head slowly; each angle auto-captured,
@@ -21,7 +24,8 @@
 - Bundle ID `com.saafapp.saaf`. Backend: **Firebase** (`saaf-01`) + Cloudflare Worker (Groq models).
 - **Safety flags NEVER leave the phone.** Skin numbers ONLY from Saaf AI reading the FRONT photo (consent).
 - **No routine without an AI-analysed scan** (no catalogue fallback). Server returns 2–3 options per step, each with
-  reviews + a source found by the search; user choices in `routineChoices`; plan cache key `v2`.
+  reviews + a source found by the search; user choices in `routineChoices`; plan cache key `v3`. Latest scan =
+  last in the stored history (was memory-only, lost on restart: fixed 2026-12-29).
 - Owned products may have a price: counted in routine total and budget, never swapped; sent to the AI.
 - **Always light theme** (owner's call); camera screens dark by design (`SaafDarkScope`).
 - Payments: store billing only (RevenueCat, `RC_GOOGLE_API_KEY`/`RC_APPLE_API_KEY`); without keys: fake (test app) /
@@ -51,3 +55,5 @@
 ## Log
 - Earlier: quiz, legal, auth, screens, Codemagic + Firebase, feedback round 1, AI routine/look-up, Phase 10.5 (1713).
 - 2026-10-29: round 2 (history, AI options, prices, video scan, no dark), sign-in fixes, security, policies, RevenueCat (1760).
+- 2026-12-29: demo data button, latest-scan restart fix, coach photo prompt shape, test/{integration,system,security,
+  reliability,performance}.
