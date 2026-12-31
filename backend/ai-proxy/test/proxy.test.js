@@ -684,6 +684,33 @@ test('routine: an option without reviews or without a link the research found is
   assert.deepEqual(result.picks.map((p) => p.name), ['Reviewed']);
 });
 
+test('routine: a source counts when the notes write the same link a little differently', async () => {
+  const notes = 'Cleanser: reviews at reddit.com/r/PakistaniSkincare/comments/abc1, shop [Daraz](https://www.daraz.pk/products/x-1.html).';
+  const picks = [
+    option('cleanser', 'No scheme in the notes', { sources: ['https://www.reddit.com/r/PakistaniSkincare/comments/abc1/'] }),
+    option('moisturiser', 'No scheme in the answer', { sources: ['daraz.pk/products/x-1.html'] }),
+    option('sunscreen', 'Made up', { sources: ['https://www.reddit.com/r/PakistaniSkincare/comments/zzz9/'] }),
+    option('sunscreen', 'Not a web link', { sources: ['javascript:alert(1)', 'Reddit'] }),
+  ];
+  const groq = groqSequence([notes, plan({ picks })]);
+  const result = await planRoutine({ GROQ_API_KEY: 'k' }, validateRoutine(routineBody).value, { fetchImpl: groq.fetchImpl });
+  assert.deepEqual(result.picks.map((p) => p.name), ['No scheme in the notes', 'No scheme in the answer']);
+  assert.deepEqual(result.picks[1].sources, ['https://daraz.pk/products/x-1.html']);
+});
+
+test('routine: dropped options are logged as counts only (never the notes or the person)', async (t) => {
+  const log = t.mock.method(console, 'error', () => {});
+  const picks = [option('cleanser', 'Secret name', { reviews: '' }), option('sunscreen', 'Other', { sources: [] })];
+  const groq = groqSequence(['Private notes: https://www.reddit.com/r/a/ and daraz.pk/b', plan({ picks })]);
+  await assert.rejects(
+    planRoutine({ GROQ_API_KEY: 'k' }, validateRoutine(routineBody).value, { fetchImpl: groq.fetchImpl }),
+    { code: 'no_reviewed_picks' },
+  );
+  const text = log.mock.calls.map((c) => c.arguments.join(' ')).join('\n');
+  assert.match(text, /routine picks: 0 kept, 1 without reviews, 1 without a source; links in notes: 2/);
+  assert.equal(/Secret name|Private notes/.test(text), false);
+});
+
 test('routine: when no option has reviews it says so (its own error)', async () => {
   const groq = groqSequence([NOTES, plan({ picks: [option('cleanser', 'No reviews', { reviews: '' })] })]);
   await assert.rejects(

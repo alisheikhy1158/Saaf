@@ -182,12 +182,24 @@ function actives(list) {
   return Array.isArray(list) ? [...new Set(list.filter((a) => ACTIVES.includes(a)))] : [];
 }
 
-/** Only links the web research really found (never one the model made up). */
+/** A link without what people write differently: scheme, "www.", last slash. */
+function bareLink(text) {
+  return text.toLowerCase().replace(/https?:\/\//g, '').replace(/\bwww\./g, '').replace(/[/.,;:)\]]+$/, '');
+}
+
+/**
+ * Only links the web research really found (never one the model made up). The
+ * notes may write the same link without "https://" or "www.".
+ */
 function sourcesIn(list, notes) {
   if (!Array.isArray(list)) return [];
-  return [...new Set(list)]
-    .filter((url) => typeof url === 'string' && /^https?:\/\/[^\s"<>]+$/.test(url) && url.length <= 300 && notes.includes(url))
-    .slice(0, MAX_SOURCES);
+  const found = bareLink(notes);
+  const links = list
+    .filter((url) => typeof url === 'string' && url.length <= 300)
+    .map((url) => url.trim())
+    .map((url) => (/^([a-z0-9-]+\.)+[a-z]{2,}(\/|$)/i.test(url) ? `https://${url}` : url))
+    .filter((url) => /^https?:\/\/[^\s"<>]+$/.test(url) && bareLink(url) && found.includes(bareLink(url)));
+  return [...new Set(links)].slice(0, MAX_SOURCES);
 }
 
 /**
@@ -220,7 +232,8 @@ export function parsePlan(content, notes, { current, context }) {
   }
 
   const candidates = [];
-  let unreviewed = 0;
+  let noReviews = 0;
+  let noSource = 0;
   for (const item of Array.isArray(data?.picks) ? data.picks : []) {
     const step = STEPS.includes(item?.step) ? item.step : null;
     const brand = cleanText(item?.brand, 80);
@@ -232,7 +245,8 @@ export function parsePlan(content, notes, { current, context }) {
     const reviews = cleanText(item.reviews, MAX_REVIEWS);
     const sources = sourcesIn(item.sources, notes);
     if (!reviews || sources.length === 0) {
-      unreviewed++;
+      if (reviews) noSource++;
+      else noReviews++;
       continue;
     }
     const price = Number(item.approxPricePkr);
@@ -255,7 +269,15 @@ export function parsePlan(content, notes, { current, context }) {
     });
   }
   const picks = withinBudget(candidates, PRODUCT_LIMIT[context?.budget]);
-  if (picks.length === 0) throw new UpstreamError(502, unreviewed ? 'no_reviewed_picks' : 'bad_reply');
+  if (noReviews + noSource > 0) {
+    // Why options were left out: counts only, never the notes or the person.
+    const links = notes.match(/(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}\/[^\s"<>)\]]*/gi) ?? [];
+    console.error(
+      `routine picks: ${candidates.length} kept, ${noReviews} without reviews, ` +
+        `${noSource} without a source; links in notes: ${links.length}`,
+    );
+  }
+  if (picks.length === 0) throw new UpstreamError(502, noReviews + noSource > 0 ? 'no_reviewed_picks' : 'bad_reply');
 
   const byName = new Map(current.map((c) => [c.name.toLowerCase(), c.name]));
   const reviews = [];
